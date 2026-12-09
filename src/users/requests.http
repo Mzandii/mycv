@@ -1,0 +1,20 @@
+
+
+POST http://localhost:3000/api/v1/users/auth/signup
+Content-Type: application/json
+
+{
+    "email": "englit83_4@gmail.com",
+    "password":"Daniel_4"
+}
+
+
+### Get all users
+GET  http://localhost:3000/api/v1/users
+Content-Type:  application/json
+
+
+
+###GET ONE USER
+GET  http://localhost:3000/api/v1/users/1
+Content-Type: application/json

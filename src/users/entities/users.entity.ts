@@ -1,4 +1,7 @@
 import {
+  AfterInsert,
+  AfterRemove,
+  AfterUpdate,
   Column,
   CreateDateColumn,
   Entity,
@@ -13,11 +16,29 @@ export class Users {
   id: number;
 
   @Column()
-  name: string;
+  email: string;
+
+  @Column()
+  password: string;
 
   @CreateDateColumn()
   date: Date;
 
   @OneToMany(() => Reports, (report) => report.user)
   report: Reports[];
+
+  @AfterInsert()
+  logInsert() {
+    console.log('A NEW REVORD ADDED TO THE DATABASE', this.id);
+  }
+
+  @AfterRemove()
+  logRemove() {
+    console.log('A NEW REVORD REMOVED FROM THE DATABASE', this.id);
+  }
+
+  @AfterUpdate()
+  logUpdate() {
+    console.log('A NEW REVORD UPDATED FROM THE DATABASE', this.id);
+  }
 }

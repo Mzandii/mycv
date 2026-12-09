@@ -23,14 +23,15 @@ export class UsersController {
     return this.usersService.findAll();
   }
 
+  @Post('auth/signup')
+  create(@Body() dto: CreateUserDto) {
+    console.log('INCOMING REQUEST');
+    return this.usersService.create(dto);
+  }
+
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.usersService.findOne(id);
-  }
-
-  @Post()
-  create(@Body() dto: CreateUserDto) {
-    return this.usersService.create(dto);
   }
 
   @Patch(':id')

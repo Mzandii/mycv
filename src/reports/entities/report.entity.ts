@@ -1,11 +1,14 @@
-import { Users } from '#src/users/entities/users.entity.js';
+// src/reports/entities/report.entity.ts
 import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+
+import type { Users } from '#src/users/entities/users.entity.js';
 
 @Entity()
 export class Reports {
@@ -13,11 +16,15 @@ export class Reports {
   id: number;
 
   @Column()
-  content: string;
+  price: number;
 
   @CreateDateColumn()
   date: Date;
 
-  @ManyToOne(() => Users, (user) => user.report)
+  @ManyToOne('Users', (user: Users) => user.report, {
+    onDelete: 'CASCADE',
+    nullable: false,
+  })
+  @JoinColumn({ name: 'user_id' })
   user: Users;
 }
