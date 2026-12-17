@@ -9,23 +9,29 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { UsersService } from './users.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 
-@Controller('users')
+@Controller('users/auth/')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  findAll() {
-    return this.usersService.findAll();
+  findAll(@Query('email') email: string) {
+    return this.usersService.findAll(email);
   }
 
-  @Post('auth/signup')
+  @Get('getall')
+  getEveryUser() {
+    return this.usersService.getEveryUser();
+  }
+
+  @Post('/signup')
   create(@Body() dto: CreateUserDto) {
-    console.log('INCOMING REQUEST');
+    console.log('FROM CONTROLLER: INCOMING REQUEST');
     return this.usersService.create(dto);
   }
 
@@ -35,8 +41,8 @@ export class UsersController {
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateUserDto) {
-    return this.usersService.update(id, dto);
+  update(@Param('id', ParseIntPipe) id: number, @Body() attrs: UpdateUserDto) {
+    return this.usersService.update(id, attrs);
   }
 
   @Delete(':id')
