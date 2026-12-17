@@ -10,12 +10,18 @@ import {
   Patch,
   Post,
   Query,
+  SerializeOptions,
+  StandardSchemaSerializerInterceptor,
+  UseInterceptors,
 } from '@nestjs/common';
 import { UsersService } from './users.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
+import { userSchemaResponse } from './schemas/user.schema.js';
+import { userAdminSchemaResponse } from './schemas/user.admin.schema.js';
 
 @Controller('users/auth/')
+@UseInterceptors(StandardSchemaSerializerInterceptor)
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
@@ -36,6 +42,10 @@ export class UsersController {
   }
 
   @Get(':id')
+  @SerializeOptions({
+    //  schema: userSchemaResponse,
+    schema: userAdminSchemaResponse,
+  })
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.usersService.findOne(id);
   }
