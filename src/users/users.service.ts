@@ -42,7 +42,7 @@ export class UsersService {
     });
   }
 
-  async create(dto: CreateUserDto): Promise<Users> {
+  async create(dto: Partial<Users>): Promise<Users> {
     const alreadyExistentUser = await this.repo.findOne({
       where: { email: dto.email },
     });
