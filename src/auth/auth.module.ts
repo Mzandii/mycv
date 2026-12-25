@@ -1,9 +1,33 @@
 import { Module } from '@nestjs/common';
-import { AuthController } from './auth.controller.js';
+import { JwtModule } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { UsersModule } from '#src/users/users.module.js';
 import { AuthService } from './auth.service.js';
+import { LocalStrategy } from './strategies/local.strategy.js';
+import { AuthController } from './auth.controller.js';
+import { JwtStrategy } from './strategies/jwt.strategy.js';
 
 @Module({
+  imports: [
+    UsersModule,
+
+    PassportModule,
+
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        secret: config.getOrThrow<string>('JWT_ACCESS_SECRET'),
+        signOptions: {
+          expiresIn: '15m',
+          issuer: 'wild-oasis-api',
+          audience: 'wild-oasis-web',
+        },
+      }),
+    }),
+  ],
+  providers: [AuthService, LocalStrategy, JwtStrategy],
   controllers: [AuthController],
-  providers: [AuthService]
 })
 export class AuthModule {}
