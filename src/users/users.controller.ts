@@ -22,6 +22,10 @@ import { userAdminSchemaResponse } from './schemas/user.admin.schema.js';
 
 @Controller('users/auth/')
 @UseInterceptors(StandardSchemaSerializerInterceptor)
+@SerializeOptions({
+    schema: userSchemaResponse,
+    //schema: userAdminSchemaResponse,
+  })
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
@@ -42,10 +46,7 @@ export class UsersController {
   }
 
   @Get(':id')
-  @SerializeOptions({
-    //  schema: userSchemaResponse,
-    schema: userAdminSchemaResponse,
-  })
+  
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.usersService.findOne(id);
   }

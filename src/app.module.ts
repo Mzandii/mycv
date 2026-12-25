@@ -4,6 +4,7 @@ import { UsersModule } from './users/users.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { Users } from './users/entities/users.entity.js';
 import { Reports } from './reports/entities/report.entity.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { Reports } from './reports/entities/report.entity.js';
     }),
     UsersModule,
     ReportsModule,
+    AuthModule,
   ],
 
   controllers: [],
