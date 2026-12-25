@@ -8,26 +8,36 @@ import {
   Entity,
   OneToMany,
   PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
 import { Reports } from '#src/reports/entities/report.entity.js';
 import { AfterSoftRemove } from 'typeorm/browser';
 
 @Entity()
 export class Users {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-  @Column()
+  @Column({ unique: true })
   email: string;
 
-  @Column()
-  password: string;
+  @Column({ unique: true, nullable: true })
+  username: string | null;
+
+  @Column({ nullable: true, select: false })
+  passwordHash: string | null;
+
+  @Column({ default: true })
+  isActive: boolean;
+
+  @Column({ default: 'user' })
+  role: string;
 
   @CreateDateColumn()
-  date: Date;
+  createdAt: Date;
 
-  @DeleteDateColumn()
-  delete: Date;
+  @UpdateDateColumn()
+  updatedAt: Date;
 
   @OneToMany(() => Reports, (report) => report.user)
   report: Reports[];
