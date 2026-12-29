@@ -23,42 +23,23 @@ import { userAdminSchemaResponse } from './schemas/user.admin.schema.js';
 @Controller('users/auth/')
 @UseInterceptors(StandardSchemaSerializerInterceptor)
 @SerializeOptions({
-    schema: userSchemaResponse,
-    //schema: userAdminSchemaResponse,
-  })
+  schema: userSchemaResponse,
+  //schema: userAdminSchemaResponse,
+})
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
   findAll(@Query('email') email: string) {
-    return this.usersService.findAll(email);
+    return this.usersService.findByEmail(email);
   }
-
-  @Get('getall')
-  getEveryUser() {
-    return this.usersService.getEveryUser();
-  }
-
   @Post('/signup')
   create(@Body() dto: CreateUserDto) {
     console.log('FROM CONTROLLER: INCOMING REQUEST');
     return this.usersService.create(dto);
   }
-
   @Get(':id')
-  
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.usersService.findOne(id);
-  }
-
-  @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() attrs: UpdateUserDto) {
-    return this.usersService.update(id, attrs);
-  }
-
-  @Delete(':id')
-  @HttpCode(HttpStatus.NO_CONTENT) // 204 — no response body on delete
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.usersService.remove(id);
+  findOne(@Param('id', ParseIntPipe) id: string) {
+    return this.usersService.findById(id);
   }
 }

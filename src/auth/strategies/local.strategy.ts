@@ -8,7 +8,7 @@ import { AuthService } from '../auth.service.js';
 export class LocalStrategy extends PassportStrategy(Strategy) {
   constructor(private authService: AuthService) {
     super({
-      usernameField: 'identifier', // ✅ Custom field name, correct
+      usernameField: 'identifier',
       passwordField: 'password',
     });
   }

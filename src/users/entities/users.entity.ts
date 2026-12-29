@@ -27,6 +27,9 @@ export class Users {
   @Column({ nullable: true, select: false })
   passwordHash: string | null;
 
+  @Column({ nullable: true })
+  refreshTokenHash: string | null;
+
   @Column({ default: true })
   isActive: boolean;
 

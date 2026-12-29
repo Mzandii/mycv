@@ -20,7 +20,6 @@ export class AuthService {
   async register(dto: RegisterDto) {
     const email = dto.email.trim().toLowerCase();
     const username = dto.username?.trim().toLowerCase();
-
     const existing = await this.usersService.findByEmail(email);
 
     if (existing) {
@@ -70,6 +69,7 @@ export class AuthService {
       role: user.role,
     };
   }
+
   async login(user: AuthenticatedUser) {
     const payload = {
       sub: user.id,
@@ -77,11 +77,23 @@ export class AuthService {
       role: user.role,
     };
 
-    const accessToken = await this.jwtService.signAsync(payload);
+    const [accessToken, refreshToken] = await Promise.all([
+      this.jwtService.signAsync(payload, {
+        secret: process.env.JWT_ACCESS_SECRET,
+        expiresIn: '15m',
+      }),
+      this.jwtService.signAsync(payload, {
+        secret: process.env.JWT_REFRESH_SECRET,
+        expiresIn: '7d',
+      }),
+    ]);
 
-    return {
-      accessToken,
-      user,
-    };
+    const refreshTokenHash = await argon2.hash(refreshToken, {
+      type: argon2.argon2id,
+    });
+
+    await this.usersService.setRefreshTokenHash(user.id, refreshTokenHash);
+
+    return { accessToken, refreshToken, user };
   }
 }

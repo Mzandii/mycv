@@ -20,7 +20,9 @@ export class UsersService {
       where: { email },
     });
   }
-
+  async setRefreshTokenHash(userId: string, hash: string | null) {
+    await this.repo.update(userId, { refreshTokenHash: hash });
+  }
   async findByUsername(username: string) {
     return this.repo.findOne({
       where: { username },
