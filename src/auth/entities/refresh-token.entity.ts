@@ -25,7 +25,6 @@ export class RefreshToken {
   @JoinColumn({ name: 'user_id' })
   user: Users;
 
-  // Store a HASH of the token, never the raw token
   @Column({ name: 'token_hash', type: 'varchar', length: 255 })
   tokenHash: string;
 

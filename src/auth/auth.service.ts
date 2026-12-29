@@ -9,11 +9,14 @@ import { UsersService } from '#src/users/users.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { JwtService } from '@nestjs/jwt';
 import { AuthenticatedUser } from '#src/users/schemas/user.auth.interface.js';
+import { RefreshTokenService } from './refresh-token.service.js';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly usersService: UsersService,
+    private refreshTokenService: RefreshTokenService,
+
     private jwtService: JwtService,
   ) {}
 
@@ -95,5 +98,9 @@ export class AuthService {
     await this.usersService.setRefreshTokenHash(user.id, refreshTokenHash);
 
     return { accessToken, refreshToken, user };
+  }
+  async logout(refreshToken: string | undefined): Promise<void> {
+    if (!refreshToken) return;
+    await this.refreshTokenService.revokeByToken(refreshToken);
   }
 }

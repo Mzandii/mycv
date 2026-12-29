@@ -5,15 +5,16 @@ import { ReportsModule } from './reports/reports.module.js';
 import { Users } from './users/entities/users.entity.js';
 import { Reports } from './reports/entities/report.entity.js';
 import { AuthModule } from './auth/auth.module.js';
+import { RefreshToken } from './auth/entities/refresh-token.entity.js';
 
 @Module({
   imports: [
     TypeOrmModule.forRoot({
       type: 'better-sqlite3',
       database: 'db.sqlite',
-      entities: [Users, Reports],
+      entities: [Users, Reports, RefreshToken],
       autoLoadEntities: true,
-      synchronize: false,
+      synchronize: true,
       // ssl: { rejectUnauthorized: false },
     }),
     UsersModule,
