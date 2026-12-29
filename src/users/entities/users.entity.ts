@@ -1,17 +1,17 @@
+// src/users/entities/users.entity.ts
 import {
   AfterInsert,
   AfterRemove,
   AfterUpdate,
   Column,
   CreateDateColumn,
-  DeleteDateColumn,
   Entity,
   OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { Reports } from '#src/reports/entities/report.entity.js';
-import { AfterSoftRemove } from 'typeorm/browser';
+import { RefreshToken } from '#src/auth/entities/refresh-token.entity.js';
 
 @Entity()
 export class Users {
@@ -27,8 +27,8 @@ export class Users {
   @Column({ nullable: true, select: false })
   passwordHash: string | null;
 
-  @Column({ nullable: true })
-  refreshTokenHash: string | null;
+  @OneToMany(() => RefreshToken, (token) => token.user)
+  refreshTokens: RefreshToken[];
 
   @Column({ default: true })
   isActive: boolean;
@@ -52,15 +52,11 @@ export class Users {
 
   @AfterRemove()
   logRemove() {
-    console.log('A NEW REVORD REMOVED FROM THE DATABASE', this.id);
-  }
-  @AfterSoftRemove()
-  logSoftRemove() {
-    console.log('A NEW REVORD REMOVED FROM THE DATABASE', this.id);
+    console.log('A NEW RECORD REMOVED FROM THE DATABASE', this.id);
   }
 
   @AfterUpdate()
   logUpdate() {
-    console.log('A NEW REVORD UPDATED FROM THE DATABASE', this.id);
+    console.log('A NEW RECORD UPDATED FROM THE DATABASE', this.id);
   }
 }
