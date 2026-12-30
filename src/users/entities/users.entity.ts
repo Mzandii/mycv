@@ -11,7 +11,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Reports } from '#src/reports/entities/report.entity.js';
-import { RefreshToken } from '#src/auth/entities/refresh-token.entity.js';
+import { RefreshTokens } from '#src/auth/entities/refresh-token.entity.js';
 
 @Entity()
 export class Users {
@@ -27,8 +27,8 @@ export class Users {
   @Column({ nullable: true, select: false })
   passwordHash: string | null;
 
-  @OneToMany(() => RefreshToken, (token) => token.user)
-  refreshTokens: RefreshToken[];
+  @OneToMany(() => RefreshTokens, (token) => token.user)
+  refreshTokens: RefreshTokens[];
 
   @Column({ default: true })
   isActive: boolean;

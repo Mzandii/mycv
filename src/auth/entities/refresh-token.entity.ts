@@ -11,7 +11,7 @@ import {
 import { Users } from '#src/users/entities/users.entity.js';
 
 @Entity('refresh_tokens')
-export class RefreshToken {
+export class RefreshTokens {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 

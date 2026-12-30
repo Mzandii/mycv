@@ -2,39 +2,39 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, LessThan, IsNull, MoreThan } from 'typeorm';
-import { RefreshToken } from './entities/refresh-token.entity.js';
+import { RefreshTokens } from './entities/refresh-token.entity.js';
 import * as bcrypt from 'bcrypt';
-import { randomUUID } from 'crypto';
 
 @Injectable()
 export class RefreshTokenService {
   constructor(
-    @InjectRepository(RefreshToken)
-    private readonly repo: Repository<RefreshToken>,
+    @InjectRepository(RefreshTokens)
+    private readonly repo: Repository<RefreshTokens>,
   ) {}
 
-  async issue(userId: string, expiresAt: Date): Promise<{ jti: string }> {
-    const jti = randomUUID();
-
-    const tokenHash = await bcrypt.hash(jti, 10);
-
+  // ── ISSUE ────────────────────────────────────────────────────────────────
+  async issue(input: {
+    userId: string;
+    jti: string;
+    tokenHash: string;
+    expiresAt: Date;
+  }): Promise<RefreshTokens> {
     const row = this.repo.create({
-      userId,
-      jti,
-      tokenHash,
-      expiresAt,
+      userId: input.userId,
+      jti: input.jti,
+      tokenHash: input.tokenHash,
+      expiresAt: input.expiresAt,
       revokedAt: null,
     });
-
-    await this.repo.save(row);
-    return { jti };
+    return this.repo.save(row);
   }
 
-  async findByJti(jti: string): Promise<RefreshToken | null> {
+  // ── LOOKUP ───────────────────────────────────────────────────────────────
+  async findByJti(jti: string): Promise<RefreshTokens | null> {
     return this.repo.findOne({ where: { jti } });
   }
 
-  async findValid(jti: string): Promise<RefreshToken | null> {
+  async findValid(jti: string): Promise<RefreshTokens | null> {
     return this.repo.findOne({
       where: {
         jti,
@@ -44,23 +44,26 @@ export class RefreshTokenService {
     });
   }
 
-  /** Revoke by jti (precise revocation). */
+  async verifyToken(
+    jti: string,
+    rawToken: string,
+  ): Promise<RefreshTokens | null> {
+    const row = await this.findValid(jti);
+    if (!row) return null;
+    const ok = await bcrypt.compare(rawToken, row.tokenHash);
+    return ok ? row : null;
+  }
+
+  // ── LOGOUT ───────────────────────────────────────────────────────────────
+  /** Revoke one session by jti (idempotent — no-op if already revoked). */
   async revokeByJti(jti: string): Promise<void> {
-    await this.repo.update({ jti }, { revokedAt: new Date() });
+    await this.repo.update(
+      { jti, revokedAt: IsNull() },
+      { revokedAt: new Date() },
+    );
   }
 
-  /**
-   * Revoke by the raw refresh token string (as stored in the cookie).
-   * You decode the JWT, read its jti, then revoke that row.
-   */
-  async revokeByToken(rawToken: string): Promise<void> {
-    // Extract jti from the JWT without verifying signature is NOT safe;
-    // verify it properly in the caller, or pass the verified jti instead.
-    // This method assumes the caller already extracted/verified the jti.
-    throw new Error('Use revokeByJti after verifying the token');
-  }
-
-  /** Revoke all tokens for a user (e.g. "logout everywhere"). */
+  /** Revoke every active session for a user ("log out everywhere"). */
   async revokeAllForUser(userId: string): Promise<void> {
     await this.repo.update(
       { userId, revokedAt: IsNull() },
@@ -68,8 +71,52 @@ export class RefreshTokenService {
     );
   }
 
-  /** Optional: purge expired rows (cron / maintenance). */
+  // ── MAINTENANCE ──────────────────────────────────────────────────────────
   async purgeExpired(): Promise<void> {
     await this.repo.delete({ expiresAt: LessThan(new Date()) });
+  }
+
+  // ── ROTATE ───────────────────────────────────────────────────────────────
+  async rotate(input: {
+    oldJti: string;
+    userId: string;
+    newJti: string;
+    newTokenHash: string;
+    newExpiresAt: Date;
+  }): Promise<RefreshTokens> {
+    return this.repo.manager.transaction(async (em) => {
+      const old = await em.findOne(RefreshTokens, {
+        where: { jti: input.oldJti },
+      });
+      if (!old) throw new Error('Refresh token not found');
+
+      // Reuse of an already-revoked token → likely theft; nuke all sessions.
+      if (old.revokedAt) {
+        await em.update(
+          RefreshTokens,
+          { userId: old.userId, revokedAt: IsNull() },
+          { revokedAt: new Date() },
+        );
+        throw new Error('Refresh token reuse detected');
+      }
+
+      if (old.expiresAt < new Date()) {
+        old.revokedAt = new Date();
+        await em.save(old);
+        throw new Error('Refresh token expired');
+      }
+
+      old.revokedAt = new Date();
+      await em.save(old);
+
+      const next = em.create(RefreshTokens, {
+        userId: input.userId,
+        jti: input.newJti,
+        tokenHash: input.newTokenHash,
+        expiresAt: input.newExpiresAt,
+        revokedAt: null,
+      });
+      return em.save(next);
+    });
   }
 }
